@@ -32,13 +32,18 @@ export function renderInventory(state, discard, stop) {
     table(['站 / 版', '正文', '消费次数', '剩余保留期', '管理'], entries, '保留库为空'),
   ];
   if (state.active.length) {
+    const graceByKey = new Map((state.grace ?? []).map(row => [row.key, row]));
     tables.push(element('h3', '在途预取'));
-    tables.push(table(['站 / 版', '链路', '占用估算', '操作'], state.active.map(row => [
-      row.key,
-      row.profile,
-      bytes(row.estimate),
-      button('中止', () => stop(row.key)),
-    ]), ''));
+    tables.push(table(['站 / 版', '链路', '占用估算', '离开宽限', '操作'], state.active.map(row => {
+      const grace = graceByKey.get(row.key);
+      return [
+        row.key,
+        row.profile,
+        bytes(row.estimate),
+        grace ? ms(grace.remainingMs) : '在途',
+        button('中止', () => stop(row.key)),
+      ];
+    }), ''));
   }
   mount('inventory').replaceChildren(...tables);
 }

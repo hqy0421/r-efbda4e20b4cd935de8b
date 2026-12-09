@@ -84,13 +84,17 @@ export class Departures {
     }
   }
 
-  stop(key) {
+  isActive(key) {
+    return this.#active.has(key);
+  }
+
+  stop(key, reason = null) {
     const row = this.#active.get(key);
     if (!row) {
       return false;
     }
-    row.flight.cancel();
-    this.#emit('warm-stop', { key, receipt: row.flight.id });
+    row.flight.cancel(reason ?? undefined);
+    this.#emit('warm-stop', { key, receipt: row.flight.id, reason: reason ?? null });
     return true;
   }
 

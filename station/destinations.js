@@ -75,10 +75,14 @@ export class DestinationList {
     return this.#directory.select(this.#selected, this.#edition);
   }
 
-  update(inspect, busy) {
+  update(inspect, busy, grace = []) {
+    const graceByKey = new Map(grace.map(row => [row.key, row]));
     for (const { selection, node, state } of this.#fields.values()) {
       const decision = inspect(selection);
-      const next = decision.allowed ? '可预取' : reasonText(decision.reason);
+      const pendingGrace = graceByKey.get(selection.key);
+      const next = pendingGrace
+        ? '离开宽限 ' + Math.round(pendingGrace.remainingMs) + ' ms 内返回续用'
+        : decision.allowed ? '可预取' : reasonText(decision.reason);
       if (state.textContent !== next) {
         state.textContent = next;
       }

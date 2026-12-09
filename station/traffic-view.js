@@ -103,6 +103,9 @@ export class TrafficView {
     }
     const origin = state.origin.find(item => item.id === row.id);
     const detail = traceDetail(row, origin, state.passages.rows);
+    const cancelLabel = row.cancelReason === 'departure-grace'
+      ? '离开宽限 300 ms 超时'
+      : (row.cancelReason || '—');
     const heading = element('h3', row.key + ' · 传输 #' + row.id.split('.').at(-1));
     const strip = element('figure');
     const track = element('div', null, 'track');
@@ -120,6 +123,7 @@ export class TrafficView {
       ['原站写入次数', detail.writes ?? '待核对'],
       ['原站写入期间', ms(detail.wireMs)],
       ['发车条件', row.profile],
+      ['取消理由', cancelLabel],
       ['关联的导航', detail.opens.map(open => '#' + open.token).join('、') || '无'],
     ]));
   }

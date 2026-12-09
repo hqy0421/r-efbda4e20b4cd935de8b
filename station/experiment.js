@@ -1,6 +1,7 @@
 import { Directory } from '../catalog/selection.js';
 import { Conditions } from '../intent/conditions.js';
 import { DwellIntent } from '../intent/dwell.js';
+import { DepartureGrace, GRACE_CANCEL_REASON } from '../intent/grace.js';
 import { ByteMeter } from '../budget/meter.js';
 import { BriefShelf } from '../budget/shelf.js';
 import { Departures } from '../navigation/departures.js';
@@ -41,6 +42,7 @@ export class Experiment {
     this.run = crypto.randomUUID();
     this.now = () => performance.now();
     this.dwellMs = 180;
+    this.graceMs = 300;
     this.#change = change;
     this.#publish = publish;
     this.conditions = new Conditions();
@@ -50,12 +52,27 @@ export class Experiment {
     this.passages = new PassageSamples();
     this.journal = new TransferJournal({ run: this.run, origin: location.origin, now: this.now });
     const transport = new BriefTransport({ journal: this.journal });
+    this.grace = new DepartureGrace({
+      graceMs: this.graceMs,
+      schedule: (job, ms) => window.setTimeout(job, ms),
+      clear: timer => window.clearTimeout(timer),
+      now: this.now,
+      expire: (key, meta) => {
+        this.departures.stop(key, meta?.reason ?? GRACE_CANCEL_REASON);
+      },
+      note: (type, detail) => this.emit(type, detail),
+    });
     this.departures = new Departures({
       meter: this.meter,
       shelf: this.shelf,
       conditions: this.conditions,
       transport,
-      emit: this.emit,
+      emit: (type, data) => {
+        this.emit(type, data);
+        if ((type === 'warm-stop' || type === 'warm-settled') && data?.key) {
+          this.grace.clear(data.key);
+        }
+      },
     });
     this.desk = new NavigationDesk({
       shelf: this.shelf,
@@ -81,8 +98,38 @@ export class Experiment {
       clear: timer => window.clearTimeout(timer),
       now: this.now,
       fire: (selection, intent) => this.departures.attempt(selection, { kind: 'dwell', ...intent }),
-      note: this.emit,
+      note: (type, detail) => {
+        this.emit(type, detail);
+        this.#handleDwellNote(type, detail);
+      },
     });
+  }
+
+  #handleDwellNote(type, detail) {
+    if (!detail || typeof detail.key !== 'string') {
+      return;
+    }
+    if (type === 'entered') {
+      // Same station/edition came back (or a source was added to a live hold):
+      // any departure window is cancelled and the in-flight request is reused.
+      this.grace.return(detail.key);
+      return;
+    }
+    if (type === 'departed') {
+      // The last dwell source for this card left. Only a request that has
+      // actually been dispatched needs the 300 ms reattachment window.
+      if (detail.fired === true && this.departures.isActive(detail.key)) {
+        this.grace.arm(detail.key);
+      }
+      return;
+    }
+    if (type === 'replaced') {
+      // A replacement only happens while the replaced card still has a
+      // registered source (a full leave already produced 'departed'), so the
+      // "another dwell method is still present" rule forbids starting grace.
+      // Any stale window for that key is cleared defensively.
+      this.grace.clear(detail.key);
+    }
   }
 
   attach() {
@@ -183,6 +230,7 @@ export class Experiment {
       now,
       conditions: this.conditions.snapshot(),
       intent: this.dwell.snapshot(),
+      grace: this.grace.snapshot(),
       activity,
       active: this.departures.snapshot(),
       shelf,
@@ -206,6 +254,7 @@ export class Experiment {
       return;
     }
     this.#closed = true;
+    this.grace.clearAll();
     this.dwell.cancel('page-close');
     this.desk.cancel('page-close');
     for (const row of this.departures.snapshot()) {

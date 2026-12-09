@@ -68,8 +68,16 @@ export class TransferJournal {
       outcome: 'connecting',
       resource: null,
       error: null,
+      cancelReason: null,
     });
     return { id, url: url.href };
+  }
+
+  markCancel(id, reason) {
+    const row = this.#rows.get(id);
+    if (row && reason !== null && reason !== undefined && reason !== '') {
+      row.cancelReason = String(reason);
+    }
   }
 
   headers(id, response) {

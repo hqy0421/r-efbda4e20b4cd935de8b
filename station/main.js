@@ -101,7 +101,7 @@ async function initialise() {
     renderActivity(state.activity);
     traffic.update(state);
     updateControls(state.study.busy);
-    cards.update(selection => model.departures.inspect(selection), state.study.busy);
+    cards.update(selection => model.departures.inspect(selection), state.study.busy, state.grace);
   };
   model.attach();
   render(model.snapshot());

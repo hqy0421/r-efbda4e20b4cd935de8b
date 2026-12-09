@@ -15,7 +15,9 @@ export function matchDelivery(request, origin) {
     hints.push('原站和浏览器的简报键不同');
   } else if (request.outcome === 'aborted') {
     verdict = 'cancelled';
-    hints.push('费用按取消前读取的正文计量');
+    hints.push(request.cancelReason === 'departure-grace'
+      ? '离开站牌超过 300 ms 宽限，结束未读部分；费用按取消前已读正文计量'
+      : '费用按取消前读取的正文计量');
   } else if (request.outcome === 'failed') {
     verdict = 'incomplete';
     hints.push(request.error || '缺少可消费简报');

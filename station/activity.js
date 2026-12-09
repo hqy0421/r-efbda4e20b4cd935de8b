@@ -3,6 +3,9 @@ const eventNames = {
   qualified: '停驻达到门槛',
   replaced: '目的地已变更',
   departed: '最后一个意图离开',
+  'grace-armed': '最终离开，开始 300 ms 宽限',
+  'grace-return': '宽限内返回，续用同一请求',
+  'grace-expired': '宽限超时，结束未读正文',
   'edition-change': '切换简报版次',
   'district-change': '切换服务区',
   'study-start': '开始冷热对照',
@@ -30,6 +33,7 @@ const reasons = {
   background: '后台暂停发车',
   offline: '浏览器离线',
   superseded: '新的打开操作取代本次',
+  'departure-grace': '离开站牌超过 300 ms 宽限取消',
 };
 
 export function reasonText(value) {

@@ -71,7 +71,12 @@ export class BriefTransport {
     return {
       id,
       done,
-      cancel: () => controller.abort(),
+      cancel: reason => {
+        if (reason !== undefined && reason !== null && reason !== '') {
+          this.journal.markCancel(id, reason);
+        }
+        controller.abort();
+      },
     };
   }
 

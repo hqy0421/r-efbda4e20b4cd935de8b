@@ -35,6 +35,7 @@ export function assembleCapture(state, host = window, page = document) {
     settings: {
       conditions: state.conditions,
       intent: state.intent,
+      grace: state.grace,
       configuredBytes: state.meter.limit,
       configuredLanes: state.meter.lanes,
     },
