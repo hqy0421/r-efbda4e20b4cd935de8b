@@ -1,0 +1,50 @@
+[
+  {
+    "id": "quay",
+    "name": "青浦码头",
+    "district": "水岸",
+    "description": "渡线衔接和码头换乘",
+    "count": 18,
+    "offset": 2
+  },
+  {
+    "id": "lock",
+    "name": "南闸",
+    "district": "水岸",
+    "description": "闸区沿岸各站运行简报",
+    "count": 35,
+    "offset": 3
+  },
+  {
+    "id": "ridge",
+    "name": "松岭",
+    "district": "山线",
+    "description": "坡道限速与会车站",
+    "count": 54,
+    "offset": 1
+  },
+  {
+    "id": "pass",
+    "name": "东关",
+    "district": "山线",
+    "description": "山口接驳与站台轮用",
+    "count": 27,
+    "offset": 4
+  },
+  {
+    "id": "works",
+    "name": "机务段",
+    "district": "城区",
+    "description": "班次交接和调度作业",
+    "count": 41,
+    "offset": 0
+  },
+  {
+    "id": "market",
+    "name": "北市",
+    "district": "城区",
+    "description": "市集环线与末班换乘",
+    "count": 23,
+    "offset": 5
+  }
+]

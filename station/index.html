@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/station/style.css">
+  <title>WarmRoute · 预取调度席</title>
+</head>
+<body>
+  <header class="mast">
+    <div><span class="brand">WarmRoute</span><span class="subtitle">线路简报调度席</span></div>
+    <button type="button" id="export">保存本页实验</button>
+  </header>
+  <main>
+    <p role="status" id="status">正在读取本地线路目录…</p>
+    <section class="controls" aria-label="实验条件" id="controls"></section>
+    <section class="balance" id="balance" aria-label="预取额度"></section>
+    <div class="columns">
+      <section>
+        <div class="section-title"><h1>目的地</h1><label>服务区 <select id="district"></select></label></div>
+        <p class="hint">悬停或聚焦目的地以预取，打开可读取线路简报。</p>
+        <div id="cards"></div>
+      </section>
+      <section aria-label="打开的简报" id="brief"></section>
+    </div>
+    <section>
+      <div class="section-title"><h2>冷热导航对照</h2><button id="pair">测量选定站</button></div>
+      <div id="study"></div>
+      <div id="passages"></div>
+    </section>
+    <section>
+      <div class="section-title"><h2>保留与传输</h2><button id="sync">核对原站</button></div>
+      <div id="inventory"></div>
+      <div id="trigger-costs"></div>
+      <div id="wire"></div>
+    </section>
+    <details><summary>意图与发车记录</summary><div id="events"></div></details>
+  </main>
+  <script type="module" src="/station/main.js"></script>
+</body>
+</html>
